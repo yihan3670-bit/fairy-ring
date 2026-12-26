@@ -1,6 +1,6 @@
 import {OPENING_CUES,OPENING_ADDITIONS,OPENING_DURATION,openingPhase} from './opening-timing.js';
 import {createInkReveal} from './ink-reveal.js';
-import {createOpeningNavigation} from './opening-navigation.js';
+import {createOpeningNavigation} from './opening-navigation.js?v=mobile2';
 import {createOpeningPlayful} from './opening-playful.js';
 
 const stage=document.querySelector('#opening-stage');
@@ -19,7 +19,8 @@ music.volume=.45;
 let handedOff=false;
 let animations=[],pausedAnimations=[],clock=null,paused=false,loaded=false,musicOn=false,musicRequest=0,frameId=0,hiddenPause=false;
 let skipRequested=false;
-const inkReveals=[
+const touchLayout=matchMedia('(any-pointer: coarse)').matches || innerWidth<=1024;
+const inkReveals=touchLayout ? [] : [
   {key:'circle',effect:createInkReveal(document.querySelector('.circle-scene'),{id:'circle-ink',width:1567,height:1307,x:824,y:650,radius:850,seed:8})},
   {key:'web',effect:createInkReveal(document.querySelector('.web-art'),{id:'web-ink',width:1915,height:1897,x:1080,y:850,radius:1800,seed:14})}
 ];
@@ -73,7 +74,8 @@ function playOpening(){
   clock=createAnimation(document.querySelector('#opening-clock'),[{opacity:1},{opacity:1}],{duration:OPENING_DURATION});
   for(const el of document.querySelectorAll('.cue')){
     const key=el.dataset.cue,cue=OPENING_CUES[key]||OPENING_ADDITIONS[key];let frames;
-    if(key==='hands')frames=[{opacity:0,transform:'translate3d(0,560px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}];
+    if(touchLayout && ['circle','web','title','eye'].includes(key)) frames=[{opacity:0},{opacity:1}];
+    else if(key==='hands')frames=[{opacity:0,transform:'translate3d(0,560px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}];
     else if(key==='circle'||key==='web')frames=[{opacity:1},{opacity:1}];
     else if(key==='eye')frames=[{opacity:0,filter:'blur(7px)'},{opacity:1,filter:'blur(0px)'}];
     else if(key==='title')frames=[{opacity:0,transform:'translateY(18px)',filter:'blur(5px)'},{opacity:1,transform:'translateY(0px)',filter:'blur(0px)'}];
@@ -152,9 +154,15 @@ async function setMusic(value){
 }
 async function prepare(){
   replay.disabled=true;error.hidden=true;status.textContent='正在准备画面';
-  const masks=['assets/opening/b98a4.svg','assets/opening/b1ff0.svg'].map(src=>{const img=new Image();img.src=src;return img;});
-  for(const source of stage.querySelectorAll('image')){const img=new Image();img.src=source.getAttribute('href')||source.getAttribute('xlink:href');masks.push(img);}
+  const masks=touchLayout?[]:['assets/opening/b98a4.svg','assets/opening/b1ff0.svg'].map(src=>{const img=new Image();img.src=src;return img;});
+  if(!touchLayout)for(const source of stage.querySelectorAll('image')){const img=new Image();img.src=source.getAttribute('href')||source.getAttribute('xlink:href');masks.push(img);}
   try{
+    if(touchLayout){
+      loaded=true;
+      replay.disabled=false;
+      playOpening();
+      return;
+    }
     const decoded=Promise.all([...document.images,...masks].map(img=>img.decode()));
     playOpening();
     await decoded;
@@ -190,5 +198,13 @@ document.addEventListener('visibilitychange',()=>{
   else if(hiddenPause){hiddenPause=false;setPaused(false);}
 });
 addEventListener('pagehide',()=>music.pause());
+addEventListener('pageshow',event=>{
+  if(event.persisted && touchLayout){
+    handedOff=false;
+    navigation.reset();
+    skipOpening();
+    setMusic(wanted);
+  }
+});
 prepare();
 setMusic(wanted);

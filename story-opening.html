@@ -615,6 +615,7 @@ async function prepare(doc, layers) {
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = $('#spores'), ctx = canvas.getContext('2d');
   const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
+  const touchBook=matchMedia('(any-pointer: coarse)').matches || innerWidth<=1024;
   let reduced = media.matches, auto = false, sound = false, scale = 1, mobile = false;
   let last = 0, dirty = true, ringActive = false, svg, path, pathLength = 0, records = [];
   const music = $('#background-music');
@@ -715,7 +716,7 @@ async function prepare(doc, layers) {
     shell.style.height = `${(mobile ? 12040+mobileExtra : 4741)*scale}px`;
     artwork.style.height = `${mobile ? 12040+mobileExtra : 4741}px`;
     width = innerWidth; height = innerHeight;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = matchMedia('(any-pointer: coarse)').matches || innerWidth<=1024 ? 1 : Math.min(devicePixelRatio || 1, 2);
     canvas.width = width*dpr; canvas.height = height*dpr;
     ctx?.setTransform(dpr,0,0,dpr,0,0); layout(); dirty = true;
   }
@@ -945,6 +946,7 @@ async function prepare(doc, layers) {
   }
   function frame(time){
     if(document.body.dataset.storyActive!=='true'){last=0;requestAnimationFrame(frame);return;}
+    if(touchBook && last && time-last<32){requestAnimationFrame(frame);return;}
     const dt=last?Math.min(time-last,50):16;last=time;
     if(auto&&!document.hidden){autoPosition+=dt*.014;window.scrollTo({top:autoPosition,behavior:'instant'});dirty=true;if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)stopAuto();}
     if(dirty)update(); if(renderOpening)renderOpening(dt,stageTop,scale,reduced);drawStoryLine(dt);rotateRing(dt);draw(dt,time);requestAnimationFrame(frame);

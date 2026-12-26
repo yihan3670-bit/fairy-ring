@@ -405,7 +405,9 @@ async function start(){
       cacheControl:()=> 'no-store',
       dataUrl:prefix+'data',frameworkUrl:prefix+'framework.js',codeUrl:prefix+'wasm',
       companyName:'DefaultCompany',productName:'mushroom',productVersion:'0.1.0',
-      devicePixelRatio:matchMedia('(pointer: coarse)').matches?1:Math.min(window.devicePixelRatio,1.5)
+      devicePixelRatio:matchMedia('(any-pointer: coarse)').matches || innerWidth<=1024
+        ? Math.min(0.85, Math.sqrt(400000/(innerWidth*innerHeight)))
+        : Math.min(window.devicePixelRatio,1.5)
     },fraction=>progress(.7+.3*fraction));
   }catch(error){
     loading.classList.add('failed');

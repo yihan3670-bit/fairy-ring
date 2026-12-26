@@ -1,6 +1,6 @@
 import {OPENING_ENTRIES} from './opening-entries.js';
 import {OPENING_CUES,OPENING_DURATION} from './opening-timing.js';
-import {createStoryPortal} from './story-portal.js';
+import {createStoryPortal} from './story-portal.js?v=mobile2';
 
 export function createOpeningNavigation({stage,onLeave,onReturn}){
   const tooltip=document.querySelector('#entry-tooltip');
@@ -22,7 +22,8 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
   });
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let active=null,focused=null,ready=false,target=0,current=0,frame=0,leaving=false,noticeTimer=0,touchY=null;
-  const portal=createStoryPortal({onActivate:onLeave,onReturn,onReady(){if(target>0&&!frame&&!leaving)frame=requestAnimationFrame(advance);}});
+  const touchLayout=matchMedia('(any-pointer: coarse)').matches || innerWidth<=1024;
+  const portal=createStoryPortal({touchLayout,onActivate:onLeave,onReturn,onReady(){if(target>0&&!frame&&!leaving)frame=requestAnimationFrame(advance);}});
   const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,n));
   function hideHint(){
     active=null;tooltip.hidden=true;stage.style.setProperty('--mushroom-zoom','1');
@@ -79,7 +80,7 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
   },{passive:true});
   document.addEventListener('pointerleave',()=>{if(!focused)hideHint();});
   function paint(){
-    const zoom=reduced.matches?1:1+4.8*current*current;
+    const zoom=reduced.matches?1:1+(touchLayout ? 0.24 :4.8)*current*current;
     const fade=1-clamp((current-.58)/.42);
     document.documentElement.style.setProperty('--story-zoom',String(zoom));
     document.documentElement.style.setProperty('--story-opacity',String(fade));

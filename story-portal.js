@@ -1,4 +1,15 @@
-export function createStoryPortal({onActivate,onReturn,onReady}){
+export function createStoryPortal({touchLayout,onActivate,onReturn,onReady}){
+  if(touchLayout){
+    // Release the opening scene before decoding the full illustrated book.
+    return {
+      ready:true,failed:false,
+      gesture(){},paint(){},reset(){},retry(){},
+      commit(){
+        onActivate();
+        location.assign('story-opening.html?from=intro');
+      }
+    };
+  }
   const frame=document.createElement('iframe');
   frame.id='story-frame';frame.className='story-frame';frame.title='仙灵圈故事';
   frame.setAttribute('aria-hidden','true');frame.setAttribute('allow','autoplay');
