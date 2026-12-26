@@ -1,6 +1,6 @@
 import {OPENING_ENTRIES} from './opening-entries.js';
 import {OPENING_CUES,OPENING_DURATION} from './opening-timing.js';
-import {createStoryPortal} from './story-portal.js?v=mobile2';
+import {createStoryPortal} from './story-portal.js?v=edition1';
 
 export function createOpeningNavigation({stage,onLeave,onReturn}){
   const tooltip=document.querySelector('#entry-tooltip');
@@ -22,7 +22,7 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
   });
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let active=null,focused=null,ready=false,target=0,current=0,frame=0,leaving=false,noticeTimer=0,touchY=null;
-  const touchLayout=matchMedia('(any-pointer: coarse)').matches || innerWidth<=1024;
+  const touchLayout=document.documentElement.dataset.edition==='mobile';
   const portal=createStoryPortal({touchLayout,onActivate:onLeave,onReturn,onReady(){if(target>0&&!frame&&!leaving)frame=requestAnimationFrame(advance);}});
   const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,n));
   function hideHint(){

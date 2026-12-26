@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+<script src="edition.js"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d0d0d">
   <meta name="description" content="循着林间的乐声，走进仙灵圈的古老传说。">
@@ -615,7 +616,7 @@ async function prepare(doc, layers) {
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = $('#spores'), ctx = canvas.getContext('2d');
   const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
-  const touchBook=matchMedia('(any-pointer: coarse)').matches || innerWidth<=1024;
+  const touchBook=document.documentElement.dataset.edition==='mobile';
   let reduced = media.matches, auto = false, sound = false, scale = 1, mobile = false;
   let last = 0, dirty = true, ringActive = false, svg, path, pathLength = 0, records = [];
   const music = $('#background-music');
@@ -716,7 +717,7 @@ async function prepare(doc, layers) {
     shell.style.height = `${(mobile ? 12040+mobileExtra : 4741)*scale}px`;
     artwork.style.height = `${mobile ? 12040+mobileExtra : 4741}px`;
     width = innerWidth; height = innerHeight;
-    const dpr = matchMedia('(any-pointer: coarse)').matches || innerWidth<=1024 ? 1 : Math.min(devicePixelRatio || 1, 2);
+    const dpr = document.documentElement.dataset.edition==='mobile' ? 1 : Math.min(devicePixelRatio || 1, 2);
     canvas.width = width*dpr; canvas.height = height*dpr;
     ctx?.setTransform(dpr,0,0,dpr,0,0); layout(); dirty = true;
   }

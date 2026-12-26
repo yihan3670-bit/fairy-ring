@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<script src="edition.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="forest/three-hares.png" as="image" crossorigin="anonymous" fetchpriority="high">
@@ -330,6 +331,8 @@ window.addEventListener('forest-stage',e=>{
 });
 window.addEventListener('forest-pool-ready',()=>document.body.dataset.lake='ready');
 const prefix='forest/BuildEye/Ring_web.';
+const mobileBuild=document.documentElement.dataset.edition==='mobile';
+const artPrefix=mobileBuild?'forest/MobileArt/Ring_web.':prefix;
 async function start(){
   try{
     const loader=document.createElement('script');
@@ -339,7 +342,7 @@ async function start(){
       loader.onerror=()=>reject(new Error('无法读取 Unity 加载器。'));
       document.head.append(loader);
     });
-    const sizes=[25165824,25165824,25165824,25165824,25165824,25165824,25165824,9304409];
+    const sizes=mobileBuild?[8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,1167581]:[25165824,25165824,25165824,25165824,25165824,25165824,25165824,9304409];
     let done=0;
     const total=sizes.reduce((a,b)=>a+b,0);
     function progress(fraction){
@@ -362,7 +365,7 @@ async function start(){
         let received=0;
         try{
           resetTimeout();
-          const response=await fetch(prefix+'data.'+index+'.bin',{
+          const response=await fetch(artPrefix+'data.'+index+'.bin',{
             signal:controller.signal,cache:attempt?'reload':'default'
           });
           if(!response.ok) throw Error('HTTP '+response.status);
@@ -405,8 +408,8 @@ async function start(){
       cacheControl:()=> 'no-store',
       dataUrl:prefix+'data',frameworkUrl:prefix+'framework.js',codeUrl:prefix+'wasm',
       companyName:'DefaultCompany',productName:'mushroom',productVersion:'0.1.0',
-      devicePixelRatio:matchMedia('(any-pointer: coarse)').matches || innerWidth<=1024
-        ? Math.min(0.85, Math.sqrt(400000/(innerWidth*innerHeight)))
+      devicePixelRatio:document.documentElement.dataset.edition==='mobile'
+        ? Math.min(1, Math.sqrt(400000/(innerWidth*innerHeight)))
         : Math.min(window.devicePixelRatio,1.5)
     },fraction=>progress(.7+.3*fraction));
   }catch(error){

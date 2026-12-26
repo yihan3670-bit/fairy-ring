@@ -1,6 +1,6 @@
 import {OPENING_CUES,OPENING_ADDITIONS,OPENING_DURATION,openingPhase} from './opening-timing.js';
 import {createInkReveal} from './ink-reveal.js';
-import {createOpeningNavigation} from './opening-navigation.js?v=mobile2';
+import {createOpeningNavigation} from './opening-navigation.js?v=edition1';
 import {createOpeningPlayful} from './opening-playful.js';
 
 const stage=document.querySelector('#opening-stage');
@@ -19,7 +19,7 @@ music.volume=.45;
 let handedOff=false;
 let animations=[],pausedAnimations=[],clock=null,paused=false,loaded=false,musicOn=false,musicRequest=0,frameId=0,hiddenPause=false;
 let skipRequested=false;
-const touchLayout=matchMedia('(any-pointer: coarse)').matches || innerWidth<=1024;
+const touchLayout=document.documentElement.dataset.edition==='mobile';
 const inkReveals=touchLayout ? [] : [
   {key:'circle',effect:createInkReveal(document.querySelector('.circle-scene'),{id:'circle-ink',width:1567,height:1307,x:824,y:650,radius:850,seed:8})},
   {key:'web',effect:createInkReveal(document.querySelector('.web-art'),{id:'web-ink',width:1915,height:1897,x:1080,y:850,radius:1800,seed:14})}
