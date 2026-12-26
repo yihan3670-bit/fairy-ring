@@ -60,3 +60,6 @@ body[data-mode=site] .scroll-enter{bottom:max(30px,env(safe-area-inset-bottom));
 
 .title-art>img[src$="title-zh.png"]{position:absolute;left:50%;top:50%;width:89%;height:auto;translate:-50% -50%;filter:grayscale(1)}
 body[data-mode=site] .scroll-enter{white-space:nowrap;width:max-content;max-width:95vw}
+
+/* Remove the isolated interior stroke from the homepage title artwork. */
+.title-art>img[src$="title-zh.png"]{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,24.8% 72.7%,30.9% 72.7%,30.9% 77.5%,24.8% 77.5%,24.8% 72.7%,0 0)}
