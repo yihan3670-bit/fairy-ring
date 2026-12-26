@@ -100,7 +100,17 @@
     if(current || !pending.length || done)return;
     current=pending.shift();
     voice.dataset.line=current;
-    voice.src=current==='02'?'forest/voices/lake-call.wav':'forest/voices/'+current+(current.includes('-')?'.wav':'.mp3');
+    if(current.includes('-')){
+      window.playToothLine(current).then(()=>voice.onended()).catch(error=>{
+        console.error(error);
+        next[Number(current[0])-1]=Number(current[2]);
+        current=null;
+        delete voice.dataset.line;
+        advance();
+      });
+      return;
+    }
+    voice.src=current==='02'?'forest/voices/lake-call.wav':'forest/voices/'+current+'.mp3';
     play();
   }
   voice.onended=()=>{

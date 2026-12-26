@@ -1,5 +1,5 @@
 (() => {
-  const ctx=new AudioContext({sampleRate:32000});
+  const ctx=new AudioContext();
   const voice=document.querySelector('#story-voice');
   const mix=ctx.createGain();
   mix.connect(ctx.destination);
@@ -8,6 +8,9 @@
   const files=new Map();
   let track=null,growth=null,wave=null,bounce=null,spirit=null,stage='',closing=false,exited=false;
   const unlock=()=>{
+    if(!exited && track && !track.source && !files.has(track.name)){
+      track=start(track.name,true);
+    }
     if(!exited&&!document.hidden&&ctx.state!=='running')ctx.resume().catch(console.error);
   };
   for(const type of ['pointerdown','pointerup','keydown','touchend'])addEventListener(type,unlock,true);
@@ -30,6 +33,7 @@
         return r.arrayBuffer();
       }).then(data=>ctx.decodeAudioData(data));
       files.set(name,file);
+      file.catch(()=>files.delete(name));
     }
     return files.get(name);
   }
@@ -75,9 +79,44 @@
     if(track){stop(track,1.3);files.delete(track.name)}
     track=name?start(name,true):null;
   }
+  const lines=new Map();
+  let toothSpeaking=false;
+  function prepareLine(id){
+    if(!lines.has(id)){
+      const promise=fetch('forest/voices/'+id+'.wav').then(response=>{
+        if(!response.ok)throw Error(id+' HTTP '+response.status);
+        return response.arrayBuffer();
+      }).then(data=>ctx.decodeAudioData(data));
+      lines.set(id,promise);
+      promise.catch(()=>lines.delete(id));
+    }
+    return lines.get(id);
+  }
+  function preloadLines(){
+    for(let line=1;line<=3;line++){
+      for(let plant=1;plant<=4;plant++)prepareLine(plant+'-'+line).catch(console.error);
+    }
+  }
+  window.playToothLine=async id=>{
+    unlock();
+    const buffer=await prepareLine(id);
+    if(exited)return;
+    const source=ctx.createBufferSource();
+    source.buffer=buffer;
+    source.connect(ctx.destination);
+    toothSpeaking=true;
+    balance();
+    await new Promise(resolve=>{
+      source.onended=resolve;
+      source.start();
+    });
+    source.disconnect();
+    toothSpeaking=false;
+    balance();
+  };
   function balance(){
     if(exited||closing)return;
-    const speaking=!voice.paused&&!voice.ended;
+    const speaking=toothSpeaking||(!voice.paused&&!voice.ended);
     fade(mix.gain,speaking ? .26 : growth ? .48 : wave ? .61 : 1, (speaking||growth||wave) ? .12 : .85);
   }
   for(const event of ['play','pause','ended'])voice.addEventListener(event,balance);
@@ -90,6 +129,7 @@
   voice.addEventListener('ended',()=>{if(closing)music(null)});
   addEventListener('forest-stage',({detail})=>{
     stage=detail;
+    if(['lake','crossing','opening','world'].includes(stage))preloadLines();
     if(stage==='stone')music('forest');
     if(stage==='growing')load('wave').catch(console.error);
     if(stage==='ring'&&growth)stop(growth,.45);
@@ -119,5 +159,6 @@
   });
   const entry=new URLSearchParams(location.search).get('scene');
   const first=entry==='solstice'?'dance':entry==='world'||entry==='other-world'?'world':'forest';
+  if(first==='world')preloadLines();
   for(const name of [first,...(first==='dance'?spirits:['grow','boing'])])load(name).catch(console.error);
 })();

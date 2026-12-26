@@ -49,6 +49,13 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
       if(!entry.visible||target>0||leaving)return;
       if(entry.selector && entry.button.getAttribute("aria-disabled")==="true")return;
       focusHint(entry);
+      if(entry.id==='eye'){
+        if(portal.failed)portal.retry();
+        target=1;
+        hideHint();
+        if(!frame)frame=requestAnimationFrame(advance);
+        return;
+      }
       if(entry.href){onLeave();location.assign(entry.href);return;}
       notice.textContent=entry.label+' · 即将开启';notice.hidden=false;
       clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice.hidden=true;},2600);

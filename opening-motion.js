@@ -144,7 +144,10 @@ async function setMusic(value){
   try{
     if(value&&!paused){if(music.error)music.load();await music.play();if(request!==musicRequest){if(!musicOn)music.pause();return;}}
     else music.pause();
-  }catch(_){if(request!==musicRequest)return;musicOn=false;}
+  }catch(error){
+    if(request!==musicRequest)return;
+    musicOn=error.name==='NotAllowedError' && wanted;
+  }
   sound.textContent=musicOn?'关闭声音':'开启声音';sound.setAttribute('aria-pressed',String(musicOn));
 }
 async function prepare(){
@@ -167,7 +170,19 @@ progress.addEventListener('input',()=>{
   paused=true;pause.textContent='继续';pause.setAttribute('aria-pressed','true');music.pause();changePhase();
 });
 pause.addEventListener('click',()=>setPaused(!paused));
-sound.addEventListener('click',()=>setMusic(!musicOn));
+let wanted=sessionStorage.getItem('book-sound')!=='off';
+function unlockOpening(event){
+  if(!wanted || handedOff || paused || !music.paused || sound.contains(event.target))return;
+  setMusic(true);
+}
+for(const event of ['pointerup','touchend','click','keydown']){
+  window.addEventListener(event,unlockOpening,true);
+}
+sound.addEventListener('click',()=>{
+  wanted=!wanted;
+  sessionStorage.setItem('book-sound',wanted?'on':'off');
+  setMusic(wanted);
+});
 skip?.addEventListener('click',skipOpening);
 reduced.addEventListener('change',()=>reduced.matches?showStill():playOpening());
 document.addEventListener('visibilitychange',()=>{
@@ -176,3 +191,4 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pagehide',()=>music.pause());
 prepare();
+setMusic(wanted);
