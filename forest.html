@@ -333,7 +333,7 @@ const prefix='forest/BuildEye/Ring_web.';
 async function start(){
   try{
     const loader=document.createElement('script');
-    loader.src=prefix+'loader.js';
+    loader.src=prefix+'stream.js';
     await new Promise((resolve,reject)=>{
       loader.onload=resolve;
       loader.onerror=()=>reject(new Error('无法读取 Unity 加载器。'));
@@ -346,22 +346,67 @@ async function start(){
       label.textContent=fraction<1?place+'载入中 '+Math.round(fraction*100)+'%':'正在进入'+place+'…';
       bar.value=fraction;
     }
-    const parts=await Promise.all(sizes.map(async (size,i)=>{
-      const response=await fetch(prefix+'data.'+i+'.bin');
-      if(!response.ok) throw Error('资源 '+i+' HTTP '+response.status);
-      const part=await response.blob();
-      if(part.size!==size) throw Error('资源不完整 '+i);
-      done+=size; progress(.7*done/total);
-      return part;
-    }));
-    const dataURL=URL.createObjectURL(new Blob(parts,{type:'application/octet-stream'}));
-    parts.length=0;
-    try { await createUnityInstance(canvas,{
+    const bytes=new Uint8Array(total);
+    let next=0;
+    let failed=false;
+    async function download(index,offset){
+      const size=sizes[index];
+      const name='资源 '+(index+1)+'/'+sizes.length;
+      for(let attempt=0;attempt<3;attempt++){
+        const controller=new AbortController();
+        let timer;
+        function resetTimeout(){
+          clearTimeout(timer);
+          timer=setTimeout(()=>controller.abort(),45000);
+        }
+        let received=0;
+        try{
+          resetTimeout();
+          const response=await fetch(prefix+'data.'+index+'.bin',{
+            signal:controller.signal,cache:attempt?'reload':'default'
+          });
+          if(!response.ok) throw Error('HTTP '+response.status);
+          const reader=response.body.getReader();
+          while(true){
+            const chunk=await reader.read();
+            if(chunk.done) break;
+            if(failed){await reader.cancel();return;}
+            resetTimeout();
+            if(received+chunk.value.length>size) throw Error('长度异常');
+            bytes.set(chunk.value,offset+received);
+            received+=chunk.value.length;
+            done+=chunk.value.length;
+            progress(.7*done/total);
+          }
+          if(received!==size) throw Error('下载不完整');
+          return;
+        }catch(error){
+          controller.abort();
+          done-=received;
+          if(failed)return;
+          if(attempt===2){
+            failed=true;
+            throw Error(name+' · '+error.message);
+          }
+          label.textContent=name+' 正在重试';
+          await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));
+        }finally{clearTimeout(timer);}
+      }
+    }
+    async function worker(){
+      while(!failed && next<sizes.length){
+        const index=next++;
+        await download(index,sizes.slice(0,index).reduce((a,b)=>a+b,0));
+      }
+    }
+    await Promise.all([worker(),worker()]);
+    await createUnityInstance(canvas,{
+      gameBytes:bytes,
       cacheControl:()=> 'no-store',
-      dataUrl:dataURL,frameworkUrl:prefix+'framework.js',codeUrl:prefix+'wasm',
+      dataUrl:prefix+'data',frameworkUrl:prefix+'framework.js',codeUrl:prefix+'wasm',
       companyName:'DefaultCompany',productName:'mushroom',productVersion:'0.1.0',
-      devicePixelRatio:Math.min(window.devicePixelRatio,1.5)
-    },fraction=>progress(.7+.3*fraction)); } finally { URL.revokeObjectURL(dataURL); }
+      devicePixelRatio:matchMedia('(pointer: coarse)').matches?1:Math.min(window.devicePixelRatio,1.5)
+    },fraction=>progress(.7+.3*fraction));
   }catch(error){
     loading.classList.add('failed');
     loading.hidden=false;loading.inert=false;label.textContent=place+'载入失败。'+String(error);console.error(error);
