@@ -1,0 +1,59 @@
+.story-ending-scene{position:absolute;left:0;top:1820px;width:2039px;height:2921px;pointer-events:none;z-index:2}
+.ending-asset{position:absolute;pointer-events:none;margin:0}
+.ending-asset>img{display:block;max-width:none}
+.ending-thread-tail{position:absolute;left:0;top:0;width:2039px;height:2921px;pointer-events:none}
+.ending-thread-tail path{fill:none;stroke:#97978f;stroke-width:2;stroke-linecap:round;opacity:.7}
+.ending-thread-tail[data-entrance]{clip-path:none!important}
+.ending-fern>img{width:100%;height:100%;object-fit:cover}
+.ending-fern.is-mirrored{transform:scaleX(-1)}
+.ending-fern.is-tilted{transform:rotate(-25.69deg)}
+.ending-fern.is-wide-tilted{transform:rotate(-34.82deg)}
+.ending-fern.is-cropped>img{object-position:bottom}
+.story-ending-scene .ending{position:absolute;left:0;top:2390px;width:2039px;min-height:0;padding:0 120px;text-align:center;pointer-events:auto}
+.story-ending-scene .ending-whisper{font-size:76px;line-height:1.3;letter-spacing:-.04em;margin:0 0 24px}
+.story-ending-scene .ending-note{font-size:24px;line-height:1.8;letter-spacing:.04em;margin:0 0 56px}
+.story-ending-scene .return{font-size:24px;padding:12px 4px}
+.story-ending-scene .ending-whisper,.story-ending-scene .ending-note{position:relative;z-index:1;text-shadow:0 0 12px #0d0d0d,0 0 22px #0d0d0d}
+.ending-asset[data-entrance]{opacity:0;transition:opacity 2.4s ease-out}
+.ending-asset[data-entrance].is-visible{opacity:1}
+.ending-asset[data-entrance=thread]{clip-path:inset(0 0 100% 0);transition:clip-path 2.8s cubic-bezier(.2,.65,.3,1),opacity 1.6s}
+.ending-asset[data-entrance=thread].is-visible{clip-path:inset(0)}
+.story-copy-reveal{opacity:0}
+.story-copy-reveal.is-copy-ready{transition:opacity 2.8s cubic-bezier(.2,.6,.25,1)}
+.story-copy-reveal.is-copy-visible{opacity:1}
+.ending-note.story-copy-reveal{transition-delay:200ms}
+.return.story-copy-reveal{transition-delay:450ms}
+body[data-story-active=false] .story-copy-reveal{opacity:0;transition:none}
+.reduced .story-copy-reveal{opacity:1;transition:none}
+.reduced .ending-asset[data-entrance]{opacity:1;clip-path:none;transition:none}
+@media(max-width:700px){
+  .story-ending-scene{top:calc(8040px + var(--extra,0px));height:4000px}
+  .story-ending-scene .ending{padding:0 100px}
+  .story-ending-scene .ending-whisper{font-size:calc(32px / var(--stage-scale));margin-bottom:calc(20px / var(--stage-scale))}
+  .story-ending-scene .ending-note{font-size:calc(16px / var(--stage-scale));line-height:1.9;margin-bottom:calc(28px / var(--stage-scale));max-width:1640px}
+  .story-ending-scene .return{font-size:calc(16px / var(--stage-scale));padding:calc(9px / var(--stage-scale)) 4px}
+}
+@media(prefers-reduced-motion:reduce){.ending-asset[data-entrance]{opacity:1;clip-path:none;transition:none}.story-copy-reveal{opacity:1;transition:none}}
+
+.legend{position:absolute;z-index:3;pointer-events:none;margin:0}
+.legend,.accessible-story .mobile-copy,.story-ending-scene .ending-note,.story-ending-scene .ending-whisper{
+ color:#d2d1ca;font:30px/1.55 SimSun,Songti SC,STSong,Noto Serif SC,serif;text-wrap:balance;letter-spacing:.04em;text-shadow:0 1px 5px #000
+}
+.hills{left:228px;top:118px;width:1200px}
+.dusk{left:250px;top:818px;width:650px}
+.moon{left:1360px;top:1930px;width:610px}
+.dawn{left:1090px;top:2410px;width:700px}
+@media(min-width:701px){.melody{left:765px;top:3060px;width:505px;text-align:right}}
+.time{left:410px;top:3550px;width:640px}
+.story-ending-scene .ending-note.story-copy-reveal{transition-delay:0s}
+.story-ending-scene .ending-whisper.story-copy-reveal{transition-delay:.35s}
+@media(max-width:700px){
+ .legend,.accessible-story .mobile-copy,.story-ending-scene .ending-note,.story-ending-scene .ending-whisper{font-size:min(84px,calc(16px / var(--stage-scale)))}
+ .accessible-story .mobile-copy-one{top:520px}
+ .accessible-story .mobile-copy-three{width:970px;top:calc(4220px + var(--extra))}
+ .legend{left:145px;width:1740px}
+ .hills,.dusk,.moon,.dawn br,.melody br{display:none}
+ .dawn{width:970px;top:calc(5370px + var(--extra))}
+ .melody{top:calc(8580px + var(--extra));width:850px}
+ .time{top:calc(9700px + var(--extra));width:850px}
+}

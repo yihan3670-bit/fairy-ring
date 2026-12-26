@@ -1,0 +1,43 @@
+#silk-nav{
+  position:fixed;z-index:120;top:0;right:calc(env(safe-area-inset-right) + clamp(12px,3vw,54px));
+  --span:clamp(78px,7vw,104px);--thread:calc(var(--span)*.64 + env(safe-area-inset-top));
+  width:var(--span);padding-top:var(--thread);pointer-events:none;
+}
+#silk-nav [hidden]{display:none}
+#silk-nav button{
+  pointer-events:auto;cursor:pointer;touch-action:manipulation;user-select:none;
+  color:#f6f2df;font:18px/1.4 SimSun,Songti SC,STSong,Noto Serif SC,serif;background:none;border:0;padding:0;
+}
+#silk-nav button:focus-visible{outline:1px dashed ivory;outline-offset:3px}
+#silk-toggle{display:block;position:relative;width:100%;height:calc(var(--span)*.65);min-height:48px}
+#silk-toggle span{position:absolute;bottom:0;left:0;width:100%;aspect-ratio:1122/1402;pointer-events:none;
+  transform-origin:46% 0;animation:silk-sway 5.8s ease-in-out infinite alternate;
+  filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #121415)}
+#silk-toggle span::before{content:"";position:absolute;left:46%;bottom:99%;height:calc(2px + env(safe-area-inset-top) + var(--span)*.07);border-left:1px solid ivory}
+#silk-toggle img{display:block;width:100%;height:auto;filter:brightness(0) invert(94%) sepia(12%) drop-shadow(0 0 .45px ivory)}
+#silk-toggle:is(:hover,[aria-expanded=true]) span{animation-play-state:paused}
+/* Keep the path from the legs to the label inside the navigation. */
+#silk-toggle:hover::after{
+  content:"";position:absolute;top:100%;right:-5px;width:130%;height:38px
+}
+#silk-nav #silk-return{
+  --disc:clamp(122px,15vw,158px);
+  position:absolute;top:calc(100% + 9px);right:max(-12px,calc((var(--span) - var(--disc))/2));
+  width:var(--disc);height:var(--disc);display:none;cursor:pointer;pointer-events:auto;place-items:center;
+  border-radius:50%;color:#f5f5f5;font:16px/1.6 SimSun,Songti SC,STSong,Noto Serif SC,serif;
+  text-shadow:0 1px 4px #000,0 1px 9px #000;letter-spacing:.1em;text-indent:.1em;
+  white-space:nowrap;isolation:isolate;animation:silk-in .22s ease-out both;
+  background:radial-gradient(circle,#848484c9 0%,#5b5b5bb0 28%,#35353585 48%,#1b1b1b42 61%,#0f0f0f00 72%);
+}
+#silk-toggle:focus-visible + #silk-return{display:grid}
+@media(hover:hover){#silk-nav:hover #silk-return{display:grid}}
+#silk-return::before{
+  content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;
+  background:radial-gradient(circle,#efefef45,transparent 65%);opacity:0;transition:opacity .24s
+}
+#silk-return:is(:hover,:focus-visible)::before{opacity:1}
+@keyframes silk-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){#silk-nav #silk-return{animation:none}#silk-return::before{transition:none}}
+@keyframes silk-sway{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
+@media(prefers-reduced-motion:reduce){#silk-toggle span{animation:none}}
+@media(max-height:440px){#silk-nav{--span:74px}}

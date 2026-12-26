@@ -1,0 +1,45 @@
+#lake-enter,#lake-caption{position:fixed;z-index:6;color:#fff4d9;font-family:SimSun,Songti SC,STSong,Noto Serif SC,serif;text-shadow:0 1px 6px #140c1b,0 0 18px #100921}
+#lake-enter{
+  appearance:none;background:transparent;border:0;padding:0 16px;min-height:56px;
+  color:#e3e3e3;font:16px/1.6 SimSun,Songti SC,STSong,Noto Serif SC,serif;letter-spacing:.1em;text-indent:.1em;
+  text-shadow:0 1px 8px #000b;white-space:nowrap;isolation:isolate;
+  transform:translate(-50%,clamp(34px,10vh,125px));cursor:pointer;touch-action:manipulation;
+  animation:lake-in .35s ease-out;transition:color .22s
+}
+#lake-enter::before{
+  content:"";position:absolute;left:50%;top:50%;width:clamp(132px,20vmin,158px);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle,rgba(132,132,132,.4) 0%,rgba(91,91,91,.32) 28%,rgba(53,53,53,.2) 48%,rgba(27,27,27,.08) 61%,rgba(15,15,15,0) 73%);
+  transition:filter .22s,scale .22s;transform-origin:0 0
+}
+#lake-enter:is(:hover,:focus-visible){color:#fff}
+#lake-enter:is(:hover,:focus-visible)::before{filter:brightness(1.45);scale:1.07}
+#lake-enter:focus-visible{outline:1px dashed #ffffff9c;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#lake-enter::before{transition:none;scale:1!important}}
+#lake-caption{inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#11091b85,transparent 74%);font-size:clamp(21px,2.25vw,42px);letter-spacing:.08em;text-align:center;padding:6vw;text-wrap:balance}
+#lake-caption:not([hidden]){display:grid;place-content:center}
+body:is([data-stage=lake],[data-stage=crossing],[data-stage=opening]) #reticle{display:none}
+body[data-stage=lake] canvas.tracking{cursor:default!important}
+@keyframes lake-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#lake-enter{animation:none}}
+
+#final-caption{
+  position:fixed;z-index:95;pointer-events:none;
+  bottom:calc(env(safe-area-inset-bottom) + 7vh);left:50%;transform:translateX(-50%);
+  width:max-content;max-width:92vw;text-align:center;text-wrap:balance;
+  font:clamp(18px,2vw,32px)/1.65 SimSun,Songti SC,STSong,Noto Serif SC,serif;
+  letter-spacing:.06em;color:#fff5df;text-shadow:0 1px 4px #000,0 0 12px #05030e;
+}
+#final-caption::before{
+  content:"";position:absolute;z-index:-1;inset:-.8em -3em;
+  background:radial-gradient(ellipse,#060411ad,transparent 72%);
+}
+
+#ending-home{
+  color:#e4e1d7;text-decoration:none;font:20px/1 SimSun,Songti SC,STSong,Noto Serif SC,serif;
+  border:1px solid #d2d1ca99;border-radius:4px;padding:0 24px;height:52px;
+  gap:.25em;align-items:center;justify-content:center;outline:none;
+}
+#ending-home:not([hidden]){display:flex}
+#ending-home span{display:grid;place-items:center;width:1em;height:1em}
+#ending-home:is(:hover,:focus-visible){border-color:#e4e1d7;background:#ffffff09}
