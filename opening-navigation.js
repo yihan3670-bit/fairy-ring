@@ -1,6 +1,6 @@
 import {OPENING_ENTRIES} from './opening-entries.js?v=echo1';
 import {OPENING_CUES,OPENING_DURATION} from './opening-timing.js';
-import {createStoryPortal} from './story-portal.js?v=sound3';
+import {createStoryPortal} from './story-portal.js?v=book6';
 
 export function createOpeningNavigation({stage,onLeave,onReturn}){
   const tooltip=document.querySelector('#entry-tooltip');
@@ -51,6 +51,7 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
       if(entry.selector && entry.button.getAttribute("aria-disabled")==="true")return;
       focusHint(entry);
       if(entry.id==='eye'){
+        portal.prepare();
         if(portal.failed)portal.retry();
         target=1;
         hideHint();

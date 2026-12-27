@@ -18,7 +18,7 @@ export function createStoryPortal({touchLayout,onActivate,onReturn,onReady}){
   function load(){
     ready=false;failed=false;document.body.dataset.storyPrepared='false';
     clearTimeout(timer);timer=setTimeout(()=>{if(!ready){failed=true;onReady();}},25000);
-    frame.src='story-opening.html?embedded=1&v=sound3';
+    frame.src=(touchLayout?'story-mobile.html':'story-opening.html')+'?embedded=1&v=book6';
   }
   addEventListener('message',event=>{
     if(event.origin!==location.origin||event.source!==frame.contentWindow)return;

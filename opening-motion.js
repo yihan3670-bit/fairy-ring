@@ -1,6 +1,6 @@
 import {OPENING_CUES,OPENING_ADDITIONS,OPENING_DURATION,openingPhase} from './opening-timing.js';
 import {createInkReveal} from './ink-reveal.js';
-import {createOpeningNavigation} from './opening-navigation.js?v=echo1';
+import {createOpeningNavigation} from './opening-navigation.js?v=book6';
 import {createOpeningPlayful} from './opening-playful.js';
 
 const stage=document.querySelector('#opening-stage');
@@ -74,7 +74,7 @@ function playOpening(){
   clock=createAnimation(document.querySelector('#opening-clock'),[{opacity:1},{opacity:1}],{duration:OPENING_DURATION});
   for(const el of document.querySelectorAll('.cue')){
     const key=el.dataset.cue,cue=OPENING_CUES[key]||OPENING_ADDITIONS[key];let frames;
-    if(touchLayout && ['circle','web','title','eye'].includes(key)) frames=[{opacity:0},{opacity:1}];
+    if(touchLayout && ['circle','web','title','eye','hands','fern'].includes(key)) frames=[{opacity:0},{opacity:1}];
     else if(key==='hands')frames=[{opacity:0,transform:'translate3d(0,560px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}];
     else if(key==='circle'||key==='web')frames=[{opacity:1},{opacity:1}];
     else if(key==='eye')frames=[{opacity:0,filter:'blur(7px)'},{opacity:1,filter:'blur(0px)'}];
