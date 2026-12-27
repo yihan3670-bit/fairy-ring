@@ -138,6 +138,21 @@ a{color:#e4d2b1;text-underline-offset:.28em}
   padding:.5em 2em;opacity:0;visibility:hidden;
 }
 body[data-stage="ring"] #ring-hint{visibility:visible}
+
+#whisper{
+ position:fixed;z-index:4;left:50%;bottom:max(6%,calc(env(safe-area-inset-bottom) + 12px));
+ transform:translateX(-50%);text-align:center;pointer-events:none;user-select:none;
+ font:clamp(14px,1.22vw,19px)/1.8 SimSun,"Songti SC",STSong,"Noto Serif SC",serif;
+ color:#fff6dc;letter-spacing:.11em;white-space:nowrap;
+ text-shadow:0 1px 3px #10212a,0 0 7px #10212a,0 0 14px #10212a;
+ opacity:0;transition:opacity .48s ease;
+}
+#whisper.visible{opacity:.92;transition-duration:1s}
+#whisper div{display:none}
+#whisper.dance div{display:flex;gap:13px;justify-content:center;margin-top:7px}
+#whisper i{width:4px;height:4px;border:1px solid currentColor;opacity:.58;transform:rotate(45deg);transition:background .4s,opacity .4s,box-shadow .4s}
+#whisper i.lit{opacity:1;background:#fff5cd;box-shadow:0 0 7px #ffdc83}
+@media(prefers-reduced-motion:reduce){#whisper,#whisper i{transition:none}}
 </style>
 <link rel="stylesheet" href="forest/silk.css">
 </head>
@@ -180,6 +195,8 @@ body[data-stage="ring"] #ring-hint{visibility:visible}
 <span id="note">转场含短暂闪烁　<a href="?motion=reduce">使用无闪烁版</a></span>
 </div>
 <link rel="stylesheet" href="forest/lake.css?v=echo1">
+<div id="whisper"><span role="status"></span><div aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+<script src="forest/whisper.js"></script>
 <div id="ring-hint">长按蘑菇圈</div>
 <button id="lake-enter" type="button" hidden>进入异世界</button>
 <div id="final-caption" hidden></div>
@@ -240,6 +257,7 @@ const keyGuide=handles[7].querySelector('.keys');
 const keyCaps=keyGuide.querySelectorAll('g');
 const keyHint=keyGuide.querySelector('.hint');
 window.addEventListener('forest-grip',({detail:{id,x,y,dx,dy,keys}})=>{
+  if(id===8)return; // Snail visibility, handled by whisper.js
   const dial=handles[id];
   if(id===6){
     if(x<0) releasePull();
@@ -305,7 +323,7 @@ canvas.addEventListener('pointerleave',leaveCanvas);
 canvas.addEventListener('pointercancel',leaveCanvas);
 window.addEventListener('blur',leaveCanvas);
 window.addEventListener('forest-focus',e=>{
-  guide.textContent=e.detail==='left-feeler'?'拖动转向 · 拉远加速':e.detail==='right-feeler'?'WASD 转向 · 按住上下调速':'';
+  guide.textContent=e.detail==='left-feeler'?'向左拖动，沿溪前行':e.detail==='right-feeler'?'WASD 转向 · 按住上下调速':'';
   if(e.detail)canvas.dataset.target=e.detail;
   else delete canvas.dataset.target;
 });
@@ -409,7 +427,7 @@ async function start(){
     await createUnityInstance(canvas,{
       gameBytes:bytes,
       cacheControl:()=> 'no-store',
-      dataUrl:prefix+'data',frameworkUrl:prefix+'framework.js',codeUrl:prefix+'wasm',
+      dataUrl:prefix+'data',frameworkUrl:prefix+'framework.js',codeUrl:prefix+'wasm?v=whisper1',
       companyName:'DefaultCompany',productName:'mushroom',productVersion:'0.1.0',
       devicePixelRatio:document.documentElement.dataset.edition==='mobile'
         ? Math.min(1, Math.sqrt(400000/(innerWidth*innerHeight)))
