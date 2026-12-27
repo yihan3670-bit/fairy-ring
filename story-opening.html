@@ -30,7 +30,7 @@ main{position:relative}#stage-shell{width:100%;position:relative;overflow:hidden
     <a class="wordmark" href="#story" aria-label="仙灵圈，返回故事开头">仙灵圈<span>林间故事</span></a>
     <div class="controls">
       <button id="auto" type="button" aria-pressed="false">自动滚动</button>
-      <button id="sound" type="button" aria-pressed="false">声音已关闭</button>
+      <button id="sound" type="button" aria-pressed="true">关闭声音</button>
       <button id="motion" type="button" aria-pressed="false">减少动态效果</button>
     </div>
   </header>
@@ -617,7 +617,7 @@ async function prepare(doc, layers) {
   const canvas = $('#spores'), ctx = canvas.getContext('2d');
   const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
   const touchBook=document.documentElement.dataset.edition==='mobile';
-  let reduced = media.matches, auto = false, sound = false, scale = 1, mobile = false;
+  let reduced = media.matches, auto = false, sound = sessionStorage.getItem('book-sound') !== 'off', scale = 1, mobile = false;
   let last = 0, dirty = true, ringActive = false, svg, path, pathLength = 0, records = [];
   const music = $('#background-music');
   music.volume = .45;
@@ -837,29 +837,26 @@ async function prepare(doc, layers) {
 
   function syncSoundControls() {
     soundButton.setAttribute('aria-pressed',String(sound));
-    soundButton.textContent=sound?'声音已开启':'声音已关闭';
+    soundButton.textContent=sound?'关闭声音':'开启声音';
     ear.setAttribute('aria-pressed',String(sound));
   }
-  let waitingForGesture=false;
+  syncSoundControls();
   function blocked(error){
     if(!sound||document.body.dataset.storyActive!=='true')return;
-    waitingForGesture=true;
-    soundButton.textContent=error.name==='NotAllowedError'?'轻触画面听故事':'重试播放声音';
-    soundButton.setAttribute('aria-pressed','false');
-    ear.setAttribute('aria-pressed','false');
+    // Playback permission is independent of the player's sound preference.
+    if(error.name!=='NotAllowedError')console.error('绘本声音播放失败',error);
   }
   async function setSound(next,manual=true){
     const request=++soundRequest;
     sound=next;
+    syncSoundControls();
     if(manual)sessionStorage.setItem('book-sound',next?'on':'off');
-    waitingForGesture=false;
-    if(!next){music.pause();syncSoundControls();return}
+    if(!next){music.pause();return}
     try{
       if(music.error)music.load();
       const started=music.play();
       window.dispatchEvent(new Event('book-voice-unlock'));
       await started;
-      if(request===soundRequest&&!music.paused&&!waitingForGesture)syncSoundControls();
     }catch(err){
       if(request===soundRequest&&err.name!=='AbortError')blocked(err);
     }
@@ -869,15 +866,15 @@ async function prepare(doc, layers) {
   function resumeBook(event){
     if(!event.isTrusted||!sound||document.body.dataset.storyActive!=='true'||document.hidden)return;
     if(event.target instanceof Node && (soundButton.contains(event.target)||ear.contains(event.target)))return;
-    if(waitingForGesture||music.paused)setSound(true,false);
+    if(music.paused)setSound(true,false);
     else window.dispatchEvent(new Event('book-voice-unlock'));
   }
   window.resumeFairyBook=resumeBook;
-  for(const kind of ['pointerdown','pointerup','touchend','keydown','click']){
+  for(const kind of ['pointerdown','pointerup','touchstart','touchend','keydown','click']){
     document.addEventListener(kind,resumeBook,{capture:true,passive:true});
   }
-  soundButton.addEventListener('click',()=>setSound(waitingForGesture||!sound));
-  ear.addEventListener('click',()=>{ringActive=true;setSound(waitingForGesture||!sound);});
+  soundButton.addEventListener('click',()=>setSound(!sound));
+  ear.addEventListener('click',()=>{ringActive=true;setSound(!sound);});
   ring.addEventListener('click',()=>{
     ringActive=!ringActive;ring.setAttribute('aria-pressed',String(ringActive));
 
