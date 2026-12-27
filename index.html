@@ -10,9 +10,15 @@
   <meta name="description" content="跟随歌声走进手绘森林。三兔共耳在水墨中浮现，向下滚动，开启仙灵圈的林间故事。">
   <link rel="stylesheet" href="opening-motion.css">
   <link rel="stylesheet" href="opening-additions.css">
-  <script type="module" src="opening-motion.js?v=enter4"></script>
+  <script type="module" src="opening-motion.js?v=echo1"></script>
   <style>html[data-edition="mobile"] #opening-stage * { will-change: auto }</style>
-</head>
+<style>
+#opening-stage .candle-entry{position:absolute;left:2190px;top:0;width:170px;height:392px;background:none;border:0;padding:0;z-index:20;transform-origin:50% 0;cursor:pointer;pointer-events:auto}
+.candle-entry svg{display:block;width:100%;height:100%;transform-origin:50% 0;overflow:visible}
+.candle-entry:hover svg,.candle-entry:focus-visible svg{filter:brightness(1.45)}
+@media(prefers-reduced-motion:no-preference){.wick{animation:wick 1.65s ease-in-out infinite alternate;transform-origin:85px 237px}@keyframes wick{to{transform:skewX(-6deg) scaleY(.87);opacity:.76}}}
+@media(max-width:700px){#opening-stage .candle-entry:after{content:'';position:absolute;inset:80px -75px -30px}}
+</style></head>
 <body data-phase="loading" data-mode="site">
   <main class="opening-viewport" aria-label="仙灵圈开场动画">
     <div id="opening-stage" class="opening-stage">
@@ -67,6 +73,15 @@
 </g><g class="fern-frond" style="transform-box:view-box;transform-origin:2703px 1879px"><rect opacity="0.43" x="2515" y="1143" width="376" height="736" fill="url(#addition-pattern10_468_225)" />
 </g></g></g><g class="cue snail-addition" data-cue="snail"><g class="snail-travel" data-x="0"><g class="playful-control playful-snail" role="button" tabindex="-1" aria-label="蜗牛：按住拖动，或用左右方向键快速移动" aria-disabled="true" data-playful="snail" data-cue-key="snail"><title>拖动我，带我快走</title><g class="snail-body" style="transform-box:fill-box;transform-origin:center bottom"><rect y="1491" width="240" height="160" fill="url(#addition-pattern13_468_225)" />
 </g></g></g></g></svg>
+      <button class="cue hanging candle-entry" type="button" data-cue="hanging" data-sway="2.1" disabled aria-label="留言讨论区">
+<svg class="pendulum-sway" viewBox="0 0 170 392" aria-hidden="true" fill="none" stroke="#aaa69f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M85 -8Q82 63 86 156C75 156 76 171 86 170S96 155 86 156M81 168Q32 245 25 318M90 168Q139 249 144 318" stroke="#77746f" stroke-width="3"/>
+<g class="wick"><circle cx="85" cy="217" r="39" fill="#fff5d6" opacity=".07" stroke="none"/><path d="M84 236Q61 224 85 202L92 188C89 205 115 226 84 236" fill="#ede5d2" stroke="none"/><path d="M85 247Q86 232 82 225" stroke="#706958"/></g>
+<path d="M61 315L63 244Q88 251 106 241L109 316" fill="#898783"/>
+<path d="M63 244Q87 249 106 241L106 270Q100 278 98 268L95 259Q89 253 88 277T77 284L75 263Q60 270 63 244" fill="#d4d1c8" stroke-width="2"/>
+<path d="M23 315Q81 320 148 314Q135 342 85 344Q42 344 23 315Z" fill="#464341"/>
+<path d="M34 327C-8 322 11 280 30 295S17 314 21 304M135 328C171 321 164 280 143 291S148 316 151 301M83 344C123 372 62 390 67 363C69 350 85 356 79 364" stroke-width="5"/>
+</svg></button>
     </div>
   </main>
   <script>

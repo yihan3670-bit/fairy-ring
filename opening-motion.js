@@ -1,6 +1,6 @@
 import {OPENING_CUES,OPENING_ADDITIONS,OPENING_DURATION,openingPhase} from './opening-timing.js';
 import {createInkReveal} from './ink-reveal.js';
-import {createOpeningNavigation} from './opening-navigation.js?v=enter4';
+import {createOpeningNavigation} from './opening-navigation.js?v=echo1';
 import {createOpeningPlayful} from './opening-playful.js';
 
 const stage=document.querySelector('#opening-stage');

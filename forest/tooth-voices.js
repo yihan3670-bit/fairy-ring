@@ -17,7 +17,20 @@
   }
   home.hidden=true;
 
-  curtain.append(home);
+  const choices=document.createElement('div');
+  choices.style.cssText='display:grid;gap:18px';
+  const discussion=document.createElement('a');
+  discussion.id='ending-discussion';
+  discussion.href='discussion.html';
+  discussion.hidden=true;
+  discussion.setAttribute('aria-label','进入留言区');
+  for(const letter of '进入留言区'){
+    const span=document.createElement('span');
+    span.textContent=letter;
+    discussion.append(span);
+  }
+  choices.append(home,discussion);
+  curtain.append(choices);
   document.body.append(curtain);
   const resume=document.createElement('button');
   resume.hidden=true;
@@ -128,7 +141,7 @@
       done=true;
       curtain.style.opacity='1';
       curtain.style.pointerEvents='auto';
-      setTimeout(()=>{home.hidden=false;home.focus({preventScroll:true})},1200);
+      setTimeout(()=>{discussion.hidden=home.hidden=false;home.focus({preventScroll:true})},1200);
     }
     current=null;
     delete voice.dataset.line;

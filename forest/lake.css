@@ -35,11 +35,11 @@ body[data-stage=lake] canvas.tracking{cursor:default!important}
   background:radial-gradient(ellipse,#060411ad,transparent 72%);
 }
 
-#ending-home{
+:is(#ending-home,#ending-discussion){width:204px;box-sizing:border-box;
   color:#e4e1d7;text-decoration:none;font:20px/1 SimSun,Songti SC,STSong,Noto Serif SC,serif;
   border:1px solid #d2d1ca99;border-radius:4px;padding:0 24px;height:52px;
   gap:.25em;align-items:center;justify-content:center;outline:none;
 }
-#ending-home:not([hidden]){display:flex}
-#ending-home span{display:grid;place-items:center;width:1em;height:1em}
-#ending-home:is(:hover,:focus-visible){border-color:#e4e1d7;background:#ffffff09}
+:is(#ending-home,#ending-discussion):not([hidden]){display:flex}
+:is(#ending-home,#ending-discussion) span{display:grid;place-items:center;width:1em;height:1em}
+:is(#ending-home,#ending-discussion):is(:hover,:focus-visible){border-color:#e4e1d7;background:#ffffff09}

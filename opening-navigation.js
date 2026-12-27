@@ -1,4 +1,4 @@
-import {OPENING_ENTRIES} from './opening-entries.js';
+import {OPENING_ENTRIES} from './opening-entries.js?v=echo1';
 import {OPENING_CUES,OPENING_DURATION} from './opening-timing.js';
 import {createStoryPortal} from './story-portal.js?v=sound3';
 
