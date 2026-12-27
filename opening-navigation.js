@@ -6,8 +6,6 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
   const tooltip=document.querySelector('#entry-tooltip');
   const notice=document.querySelector('#entry-notice');
   const enter=document.querySelector('#scroll-enter');
-  const entryText=()=>document.body.dataset.audioBlocked==='true'?'下滑进入 · 点击有声进入':'向下滚动，进入故事';
-  document.addEventListener('opening-audio-state',()=>{if(!target)enter.lastElementChild.textContent=entryText()});
   const controls=document.querySelector('.test-controls');
   const title=stage.querySelector('.title-art>img');
   const targets=OPENING_ENTRIES.map(entry=>{
@@ -90,7 +88,7 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
     title.style.opacity=String(1-clamp(current*3));
     document.body.dataset.entering=String(current>.002||target>0);
     portal.paint(current);
-    enter.lastElementChild.textContent=portal.failed?'故事加载失败，点击重试':target>.42&&!portal.ready?'正在准备森林…':entryText();
+    enter.lastElementChild.textContent=portal.failed?'故事加载失败，点击重试':target>.42&&!portal.ready?'正在准备森林…':'点击进入';
   }
   function advance(){
     frame=0;const destination=portal.ready?target:Math.min(target,.42);

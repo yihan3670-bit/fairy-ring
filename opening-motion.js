@@ -1,6 +1,6 @@
 import {OPENING_CUES,OPENING_ADDITIONS,OPENING_DURATION,openingPhase} from './opening-timing.js';
 import {createInkReveal} from './ink-reveal.js';
-import {createOpeningNavigation} from './opening-navigation.js?v=sound3';
+import {createOpeningNavigation} from './opening-navigation.js?v=enter4';
 import {createOpeningPlayful} from './opening-playful.js';
 
 const stage=document.querySelector('#opening-stage');
@@ -150,8 +150,6 @@ async function setMusic(value){
     if(request!==musicRequest)return;
     musicOn=error.name==='NotAllowedError' && wanted;
   }
-  document.body.dataset.audioBlocked=String(musicOn && music.paused && !paused);
-  document.dispatchEvent(new Event('opening-audio-state'));
   sound.textContent=musicOn?'关闭声音':'开启声音';sound.setAttribute('aria-pressed',String(musicOn));
 }
 async function prepare(){
