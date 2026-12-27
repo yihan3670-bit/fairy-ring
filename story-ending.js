@@ -71,10 +71,10 @@ function readCues(){
   speak();
 }
 
-const music=document.querySelector('#background-music');
-const voice=document.createElement('audio');
+const music=window.bookMusic;
+const voice=music.ownerDocument.createElement('audio');
 voice.id='book-voice';
-document.body.append(voice);
+music.ownerDocument.body.append(voice);
 const entry=document.querySelector('.ending .return');
 const fullEntry=entry.getAttribute('href');
 let leaving=false;

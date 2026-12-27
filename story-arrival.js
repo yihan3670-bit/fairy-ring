@@ -7,8 +7,8 @@ function activate(audio){
   if(!prepared)return;
   scrollTo({top:0,behavior:'instant'});
   document.body.dataset.storyRun=String(++activation);document.body.dataset.storyActive='true';
-  const music=document.querySelector('#background-music');
-  if(audio?.enabled)music.currentTime=Number(audio.time)||0;
+  const music=window.bookMusic;
+  if(!embedded && audio?.enabled)music.currentTime=Number(audio.time)||0;
   window.dispatchEvent(new Event('book-audio-start'));
 }
 if(embedded)window.startFairyBook=activate;
@@ -22,7 +22,7 @@ addEventListener('fairy-story-ready',ready);
 addEventListener('message',event=>{
   if(!embedded||event.source!==parent||event.origin!==location.origin)return;
   if(event.data?.type==='fairy-story-pause'){
-    document.body.dataset.storyActive='false';document.querySelector('#background-music').pause();
+    document.body.dataset.storyActive='false';
   }
 });
 ready();

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0d0d0d">
   <meta name="description" content="循着林间的乐声，走进仙灵圈的古老传说。">
   <link rel="stylesheet" href="story-ending.css">
-  <script type="module" src="story-ending.js"></script>
+  <script type="module" src="story-ending.js?v=sound3"></script>
   <title>仙灵圈 · 林间故事</title>
   <style>:root{color-scheme:dark;--paper:#e5e3de;--muted:#a4a49d;--ink:#0d0d0d;--stage-scale:1}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:75px}body{margin:0;background:var(--ink);color:var(--paper);font-family:SimSun,Songti SC,STSong,Noto Serif SC,serif;overflow-x:hidden}button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}button{font:inherit;color:inherit}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:1px solid var(--paper);outline-offset:6px}.skip{position:fixed;top:8px;left:20px;z-index:99;transform:translateY(-150%);padding:10px;background:#0d0d0d}.skip:focus{transform:none}
@@ -314,6 +314,10 @@ main{position:relative}#stage-shell{width:100%;position:relative;overflow:hidden
 
   <canvas id="spores" aria-hidden="true"></canvas>
   <audio id="background-music" src="forest/audio/forest.mp3" preload="metadata" loop aria-hidden="true"></audio>
+  <script>
+    const insideOpening = parent !== window && new URLSearchParams(location.search).get('embedded') === '1';
+    window.bookMusic = insideOpening ? parent.document.querySelector('#opening-music') : document.querySelector('#background-music');
+  </script>
   <noscript><p class="noscript">你可以直接阅读故事。启用 JavaScript 后，还能体验声音与动态效果。</p></noscript>
 <script>
 // Degrees per second. The pointer can approach the image without clicking.
@@ -619,7 +623,7 @@ async function prepare(doc, layers) {
   const touchBook=document.documentElement.dataset.edition==='mobile';
   let reduced = media.matches, auto = false, sound = sessionStorage.getItem('book-sound') !== 'off', scale = 1, mobile = false;
   let last = 0, dirty = true, ringActive = false, svg, path, pathLength = 0, records = [];
-  const music = $('#background-music');
+  const music = window.bookMusic;
   music.volume = .45;
   let soundRequest = 0;
   let width = innerWidth, height = innerHeight;
@@ -844,17 +848,22 @@ async function prepare(doc, layers) {
   function blocked(error){
     if(!sound||document.body.dataset.storyActive!=='true')return;
     // Playback permission is independent of the player's sound preference.
+    if(error.name==='NotAllowedError'){
+      soundButton.title='浏览器正在等待点击或按键';
+      soundButton.textContent='播放声音';
+    }
     if(error.name!=='NotAllowedError')console.error('绘本声音播放失败',error);
   }
   async function setSound(next,manual=true){
     const request=++soundRequest;
     sound=next;
+    soundButton.title='';
     syncSoundControls();
     if(manual)sessionStorage.setItem('book-sound',next?'on':'off');
     if(!next){music.pause();return}
     try{
       if(music.error)music.load();
-      const started=music.play();
+      const started=music.paused ? music.play() : Promise.resolve();
       window.dispatchEvent(new Event('book-voice-unlock'));
       await started;
     }catch(err){
@@ -866,14 +875,14 @@ async function prepare(doc, layers) {
   function resumeBook(event){
     if(!event.isTrusted||!sound||document.body.dataset.storyActive!=='true'||document.hidden)return;
     if(event.target instanceof Node && (soundButton.contains(event.target)||ear.contains(event.target)))return;
-    if(music.paused)setSound(true,false);
+    if(music.paused||soundButton.title)setSound(true,false);
     else window.dispatchEvent(new Event('book-voice-unlock'));
   }
   window.resumeFairyBook=resumeBook;
   for(const kind of ['pointerdown','pointerup','touchstart','touchend','keydown','click']){
     document.addEventListener(kind,resumeBook,{capture:true,passive:true});
   }
-  soundButton.addEventListener('click',()=>setSound(!sound));
+  soundButton.addEventListener('click',()=>setSound(Boolean(soundButton.title)||!sound));
   ear.addEventListener('click',()=>{ringActive=true;setSound(!sound);});
   ring.addEventListener('click',()=>{
     ringActive=!ringActive;ring.setAttribute('aria-pressed',String(ringActive));
@@ -954,6 +963,6 @@ async function prepare(doc, layers) {
   resize();applyMotion();update();requestAnimationFrame(frame);
 })();
 
-</script><script type='module' src='story-arrival.js'></script>
+</script><script type='module' src='story-arrival.js?v=sound3'></script>
 </body>
 </html>

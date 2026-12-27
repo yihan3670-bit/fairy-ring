@@ -1,11 +1,13 @@
 import {OPENING_ENTRIES} from './opening-entries.js';
 import {OPENING_CUES,OPENING_DURATION} from './opening-timing.js';
-import {createStoryPortal} from './story-portal.js?v=edition1';
+import {createStoryPortal} from './story-portal.js?v=sound3';
 
 export function createOpeningNavigation({stage,onLeave,onReturn}){
   const tooltip=document.querySelector('#entry-tooltip');
   const notice=document.querySelector('#entry-notice');
   const enter=document.querySelector('#scroll-enter');
+  const entryText=()=>document.body.dataset.audioBlocked==='true'?'下滑进入 · 点击有声进入':'向下滚动，进入故事';
+  document.addEventListener('opening-audio-state',()=>{if(!target)enter.lastElementChild.textContent=entryText()});
   const controls=document.querySelector('.test-controls');
   const title=stage.querySelector('.title-art>img');
   const targets=OPENING_ENTRIES.map(entry=>{
@@ -23,7 +25,7 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let active=null,focused=null,ready=false,target=0,current=0,frame=0,leaving=false,noticeTimer=0,touchY=null;
   const touchLayout=document.documentElement.dataset.edition==='mobile';
-  const portal=createStoryPortal({touchLayout,onActivate:onLeave,onReturn,onReady(){if(target>0&&!frame&&!leaving)frame=requestAnimationFrame(advance);}});
+  const portal=createStoryPortal({touchLayout,onActivate:()=>onLeave(true),onReturn,onReady(){if(target>0&&!frame&&!leaving)frame=requestAnimationFrame(advance);}});
   const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,n));
   function hideHint(){
     active=null;tooltip.hidden=true;stage.style.setProperty('--mushroom-zoom','1');
@@ -88,7 +90,7 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
     title.style.opacity=String(1-clamp(current*3));
     document.body.dataset.entering=String(current>.002||target>0);
     portal.paint(current);
-    enter.lastElementChild.textContent=portal.failed?'故事加载失败，点击重试':target>.42&&!portal.ready?'正在准备森林…':'向下滚动，进入故事';
+    enter.lastElementChild.textContent=portal.failed?'故事加载失败，点击重试':target>.42&&!portal.ready?'正在准备森林…':entryText();
   }
   function advance(){
     frame=0;const destination=portal.ready?target:Math.min(target,.42);
@@ -102,7 +104,7 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
   }
   function move(delta){
     if(!ready||leaving)return;
-    target=clamp(target+delta/1000);hideHint();notice.hidden=true;
+    if(delta>0)portal.prepare();target=clamp(target+delta/1000);hideHint();notice.hidden=true;
     if(!frame)frame=requestAnimationFrame(advance);
   }
   // A swipe can reach the book before the finger lifts. Retry on release.
@@ -128,7 +130,7 @@ export function createOpeningNavigation({stage,onLeave,onReturn}){
     if(['ArrowDown','PageDown',' '].includes(event.key)){event.preventDefault();move(260);}
     if(['ArrowUp','PageUp'].includes(event.key)){event.preventDefault();move(-260);}
   });
-  enter.addEventListener('click',()=>{if(portal.failed)portal.retry();if(ready){target=1;hideHint();if(!frame)frame=requestAnimationFrame(advance);}});
+  enter.addEventListener('click',()=>{if(portal.failed)portal.retry();if(ready){portal.prepare();target=1;hideHint();if(!frame)frame=requestAnimationFrame(advance);}});
   return {
     sync(time){
       ready=time>=OPENING_DURATION;enter.hidden=!ready;

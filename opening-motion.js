@@ -1,6 +1,6 @@
 import {OPENING_CUES,OPENING_ADDITIONS,OPENING_DURATION,openingPhase} from './opening-timing.js';
 import {createInkReveal} from './ink-reveal.js';
-import {createOpeningNavigation} from './opening-navigation.js?v=edition1';
+import {createOpeningNavigation} from './opening-navigation.js?v=sound3';
 import {createOpeningPlayful} from './opening-playful.js';
 
 const stage=document.querySelector('#opening-stage');
@@ -25,15 +25,15 @@ const inkReveals=touchLayout ? [] : [
   {key:'web',effect:createInkReveal(document.querySelector('.web-art'),{id:'web-ink',width:1915,height:1897,x:1080,y:850,radius:1800,seed:14})}
 ];
 const playful=createOpeningPlayful({stage});
-const navigation=createOpeningNavigation({stage,onLeave(){
+const navigation=createOpeningNavigation({stage,onLeave(book=false){
   handedOff=true;
   const state={enabled:musicOn,time:music.currentTime};
   try{sessionStorage.setItem('fairy-ring-intro-sound',JSON.stringify(state));}catch(_){}
-  music.pause();
+  if(!book)music.pause();
   return state;
 },onReturn(){
   handedOff=false;
-  if(musicOn&&!paused)music.play().catch(()=>setMusic(false));
+  wanted=sessionStorage.getItem('book-sound')!=='off';setMusic(wanted);
 }});
 
 function fit(){document.documentElement.style.setProperty('--opening-scale',String(Math.min(innerWidth/3148,innerHeight/1651)));}
@@ -150,6 +150,8 @@ async function setMusic(value){
     if(request!==musicRequest)return;
     musicOn=error.name==='NotAllowedError' && wanted;
   }
+  document.body.dataset.audioBlocked=String(musicOn && music.paused && !paused);
+  document.dispatchEvent(new Event('opening-audio-state'));
   sound.textContent=musicOn?'关闭声音':'开启声音';sound.setAttribute('aria-pressed',String(musicOn));
 }
 async function prepare(){
@@ -194,12 +196,13 @@ sound.addEventListener('click',()=>{
 skip?.addEventListener('click',skipOpening);
 reduced.addEventListener('change',()=>reduced.matches?showStill():playOpening());
 document.addEventListener('visibilitychange',()=>{
+  if(handedOff)return;
   if(document.hidden){hiddenPause=!paused;setPaused(true);music.pause();}
   else if(hiddenPause){hiddenPause=false;setPaused(false);}
 });
 addEventListener('pagehide',()=>music.pause());
 addEventListener('pageshow',event=>{
-  if(event.persisted && touchLayout){
+  if(event.persisted && touchLayout && !handedOff){
     handedOff=false;
     navigation.reset();
     skipOpening();
