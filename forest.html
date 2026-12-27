@@ -6,6 +6,7 @@
 <link rel="icon" href="mushroom.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="mushroom-180.png" sizes="180x180">
 
+<script src="forest/transfer.js"></script>
 <script src="edition.js"></script>
 <script>
 (()=>{
@@ -387,15 +388,18 @@ async function start(){
       loader.onerror=()=>reject(new Error('无法读取 Unity 加载器。'));
       document.head.append(loader);
     });
-    const sizes=mobileBuild?[4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,1697915]:[25165824,25165824,25165824,25165824,25165824,25165824,25165824,9304409];
+    const zip=mobileBuild&&ringTransfer.enabled;
+    const store=zip?await ringTransfer.cache():null;
+    const rawSizes=mobileBuild?[4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,1697915]:[25165824,25165824,25165824,25165824,25165824,25165824,25165824,9304409];
+    const sizes=zip?ringTransfer.sizes:rawSizes;
     let done=0;
     const total=sizes.reduce((a,b)=>a+b,0);
     function progress(fraction){
       label.textContent=fraction<1?place+'载入中 '+Math.round(fraction*100)+'%':'正在进入'+place+'…';
       bar.value=fraction;
     }
-    const bytes=new Uint8Array(total);
-    const parts=sizes.map((size,i)=>({size,i,offset:sizes.slice(0,i).reduce((a,b)=>a+b,0),received:0}));
+    const bytes=new Uint8Array(rawSizes.reduce((a,b)=>a+b,0));
+    const parts=sizes.map((size,i)=>({size,i,offset:rawSizes.slice(0,i).reduce((a,b)=>a+b,0),received:0}));
     const mb=n=>(n/1e6).toFixed(1);
     const transfers=new Set();
     let last=-1;
@@ -406,7 +410,9 @@ async function start(){
       label.textContent=(transfers.size?'正在重连':place+'载入中')+' · '+mb(done)+' / '+mb(total)+' MB';
     }
     async function download(p){
-      const url=artPrefix+'data.'+p.i+'.bin';
+      const url=zip?ringTransfer.url(p.i):artPrefix+'data.'+p.i+'.bin';
+      const buffer=zip?(p.buffer??=new Uint8Array(p.size)):bytes.subarray(p.offset,p.offset+p.size);
+      const cached=store&&!p.received?await store.match(url).catch(console.warn):null;
       for(let attempt=0;attempt<4;attempt++){
         const controller=new AbortController();
         let timer;
@@ -417,7 +423,7 @@ async function start(){
         try{
           arm();
           const from=p.received;
-          const response=await fetch(url,{
+          const response=(!attempt&&cached)||await fetch(url,{
             signal:controller.signal,headers:from?{Range:'bytes='+from+'-'}:{},
             cache:attempt||from?'no-store':'default'
           });
@@ -435,13 +441,23 @@ async function start(){
             if(chunk.done)break;
             arm();
             if(p.received+chunk.value.length>p.size)throw Error('长度异常');
-            bytes.set(chunk.value,p.offset+p.received);
+            buffer.set(chunk.value,p.received);
             p.received+=chunk.value.length;
             done+=chunk.value.length;
             transfers.delete(p.i);
             showTransfer();
           }
           if(p.received!==p.size)throw Error('下载不完整');
+          clearTimeout(timer);
+          if(zip){
+            const blob=new Blob([buffer]);
+            const stream=blob.stream().pipeThrough(new DecompressionStream('gzip'));
+            const raw=await new Response(stream).arrayBuffer();
+            if(raw.byteLength!==rawSizes[p.i])throw Error('解压长度异常');
+            bytes.set(new Uint8Array(raw),p.offset);
+            p.buffer=null;
+            if(store&&(attempt||!cached))await store.put(url,new Response(blob)).catch(console.warn);
+          }
           transfers.delete(p.i);
           return;
         }catch(error){
@@ -455,6 +471,10 @@ async function start(){
         }finally{clearTimeout(timer)}
       }
     }
+    const preload=document.createElement('link');
+    preload.rel='preload';preload.as='fetch';preload.crossOrigin='anonymous';
+    preload.href=prefix+'wasm?v=whisper1';
+    document.head.append(preload);
     while(done<total){
       const queue=parts.filter(p=>p.received<p.size);
       let failure;
@@ -479,7 +499,7 @@ async function start(){
         transfers.clear();
       }
     }
-    progress(.7);
+    progress(.7);label.textContent='正在启动'+place+'…';
     await createUnityInstance(canvas,{
       gameBytes:bytes,
       cacheControl:()=> 'no-store',
