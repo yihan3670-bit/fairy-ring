@@ -1,4 +1,26 @@
 (() => {
+  const compact=document.documentElement.dataset.quality==='lite';
+  const streams=new Set();
+  function playStream(sound){
+    if(!exited&&!sound.cancelled&&!document.hidden&&sound.audio.paused)
+      sound.audio.play().catch(err=>{if(err.name!=='NotAllowedError'&&err.name!=='AbortError')console.error(err)});
+  }
+  function stream(name){
+    const audio=new Audio('forest/audio/'+name+'.mp3');
+    audio.loop=true;
+    const source=ctx.createMediaElementSource(audio),gain=ctx.createGain();
+    source.connect(gain).connect(mix);
+    gain.gain.value=0;
+    const sound={name,audio,source,gain};
+    streams.add(sound);
+    audio.addEventListener('playing',()=>{if(!sound.cancelled)fade(gain.gain,level[name],1.6)},{once:true});
+    playStream(sound);
+    return sound;
+  }
+  function dispose(sound){
+    sound.audio.pause();sound.audio.removeAttribute('src');sound.audio.load();
+    sound.source.disconnect();sound.gain.disconnect();streams.delete(sound);
+  }
   const ctx=new AudioContext();
   const voice=document.querySelector('#story-voice');
   const mix=ctx.createGain();
@@ -8,6 +30,7 @@
   const files=new Map();
   let track=null,growth=null,wave=null,bounce=null,spirit=null,stage='',closing=false,exited=false;
   const unlock=()=>{
+    if(track?.audio)playStream(track);
     if(!exited && track && !track.source && !files.has(track.name)){
       track=start(track.name,true);
     }
@@ -16,11 +39,12 @@
   for(const type of ['pointerdown','pointerup','keydown','touchend'])addEventListener(type,unlock,true);
   document.addEventListener('visibilitychange',()=>{
     if(exited)return;
-    if(document.hidden)ctx.suspend();else unlock();
+    if(document.hidden){for(const s of streams)s.audio.pause();ctx.suspend()}else unlock();
   });
   function exit(){
     if(exited)return;
     exited=true;
+    for(const s of streams)dispose(s);
     ctx.close();
   }
   addEventListener('book-return',exit);
@@ -48,6 +72,7 @@
     sound.cancelled=true;
     if(!sound.source)return;
     fade(sound.gain.gain,0,seconds);
+    if(sound.audio){setTimeout(()=>{if(streams.has(sound))dispose(sound)},seconds*1000);return}
     sound.source.stop(ctx.currentTime+seconds);
   }
   function start(name,music=false){
@@ -77,7 +102,7 @@
   function music(name){
     if(track?.name===name)return;
     if(track){stop(track,1.3);files.delete(track.name)}
-    track=name?start(name,true):null;
+    track=name?(compact?stream(name):start(name,true)):null;
   }
   const lines=new Map();
   let toothSpeaking=false;
@@ -133,9 +158,9 @@
     if(stage==='stone')music('forest');
     if(stage==='growing')load('wave').catch(console.error);
     if(stage==='ring'&&growth)stop(growth,.45);
-    if(stage==='crossing')load('world').catch(console.error);
+    if(!compact&&stage==='crossing')load('world').catch(console.error);
     if(stage==='opening'||stage==='world')music('world');
-    if(stage==='descent'){load('dance').catch(console.error);spirits.forEach(name=>load(name).catch(console.error))}
+    if(stage==='descent'){if(!compact)load('dance').catch(console.error);spirits.forEach(name=>load(name).catch(console.error))}
     if(stage==='tide')music(null);
     if(stage==='solstice')music('dance');
   });
@@ -160,5 +185,5 @@
   const entry=new URLSearchParams(location.search).get('scene');
   const first=entry==='solstice'?'dance':entry==='world'||entry==='other-world'?'world':'forest';
   if(first==='world')preloadLines();
-  for(const name of [first,...(first==='dance'?spirits:['grow','boing'])])load(name).catch(console.error);
+  for(const name of [...(compact?[]:[first]),...(first==='dance'?spirits:['grow','boing'])])load(name).catch(console.error);
 })();

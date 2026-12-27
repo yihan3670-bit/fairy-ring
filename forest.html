@@ -7,6 +7,16 @@
 <link rel="apple-touch-icon" href="mushroom-180.png" sizes="180x180">
 
 <script src="edition.js"></script>
+<script>
+(()=>{
+ const query=new URLSearchParams(location.search);
+ const portable=document.documentElement.dataset.edition==='mobile';
+ const constrained=navigator.deviceMemory<=4 || navigator.hardwareConcurrency<=4;
+ const selected=query.get('quality');
+ const lite=selected==='lite'||(selected!=='hd'&&(portable||constrained));
+ document.documentElement.dataset.quality=lite?'lite':'hd';
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="forest/three-hares.png" as="image" crossorigin="anonymous" fetchpriority="high">
@@ -207,7 +217,7 @@ body[data-stage="ring"] #ring-hint{visibility:visible}
   <span id="silk-return" aria-hidden="true">回到首页</span>
 </nav>
 <script src="forest/silk.js"></script>
-<script src='forest/tooth-voices.js?v=echo1'></script><script src='forest/scene-audio.js'></script><script>
+<script src='forest/tooth-voices.js?v=echo1'></script><script src='forest/scene-audio.js?v=compact1'></script><script>
 'use strict';
 const canvas=document.querySelector('canvas'), loading=document.querySelector('#loading');
 const label=document.querySelector('#label'), bar=document.querySelector('progress');
@@ -352,10 +362,24 @@ window.addEventListener('forest-stage',e=>{
 });
 window.addEventListener('forest-pool-ready',()=>document.body.dataset.lake='ready');
 const prefix='forest/BuildEye/Ring_web.';
-const mobileBuild=document.documentElement.dataset.edition==='mobile';
-const artPrefix=mobileBuild?'forest/MobileArt/Ring_web.':prefix;
+const mobileBuild=document.documentElement.dataset.quality==='lite';
+const artPrefix=mobileBuild?'forest/Compact1/Ring_web.':prefix;
+const qualityLink=document.createElement('a');
+const alternate=new URL(location.href);
+alternate.searchParams.set('quality',mobileBuild?'hd':'lite');
+qualityLink.href=alternate.href;
+qualityLink.textContent=mobileBuild?'切换高清版':'切换轻量版';
+const details=document.createElement('small');
+details.style.cssText='font:14px SimSun,STSong,serif;color:#c8c5ba;letter-spacing:.08em';
+details.append(mobileBuild?'轻量版　':'高清版　',qualityLink);
+loading.querySelector('.readout').append(details);
 async function start(){
   try{
+    const probe=document.createElement('canvas');
+    probe.width=probe.height=1;
+    const gl=probe.getContext('webgl2');
+    if(!gl)throw Error('浏览器无法启动 WebGL 2，请使用支持硬件加速的浏览器。');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
     const loader=document.createElement('script');
     loader.src=prefix+'stream.js';
     await new Promise((resolve,reject)=>{
@@ -363,7 +387,7 @@ async function start(){
       loader.onerror=()=>reject(new Error('无法读取 Unity 加载器。'));
       document.head.append(loader);
     });
-    const sizes=mobileBuild?[8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,8388608,1167581]:[25165824,25165824,25165824,25165824,25165824,25165824,25165824,9304409];
+    const sizes=mobileBuild?[4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,1697915]:[25165824,25165824,25165824,25165824,25165824,25165824,25165824,9304409];
     let done=0;
     const total=sizes.reduce((a,b)=>a+b,0);
     function progress(fraction){
@@ -371,6 +395,7 @@ async function start(){
       bar.value=fraction;
     }
     const bytes=new Uint8Array(total);
+    let previous=-1;
     let next=0;
     let failed=false;
     async function download(index,offset){
@@ -400,7 +425,8 @@ async function start(){
             bytes.set(chunk.value,offset+received);
             received+=chunk.value.length;
             done+=chunk.value.length;
-            progress(.7*done/total);
+            const percent=Math.floor(70*done/total);
+            if(percent!==previous){previous=percent;progress(.7*done/total)}
           }
           if(received!==size) throw Error('下载不完整');
           return;
@@ -429,11 +455,15 @@ async function start(){
       cacheControl:()=> 'no-store',
       dataUrl:prefix+'data',frameworkUrl:prefix+'framework.js',codeUrl:prefix+'wasm?v=whisper1',
       companyName:'DefaultCompany',productName:'mushroom',productVersion:'0.1.0',
-      devicePixelRatio:document.documentElement.dataset.edition==='mobile'
-        ? Math.min(1, Math.sqrt(400000/(innerWidth*innerHeight)))
+      devicePixelRatio:mobileBuild
+        ? Math.min(1, Math.sqrt((document.documentElement.dataset.edition==='mobile'?360000:850000)/(innerWidth*innerHeight)))
         : Math.min(window.devicePixelRatio,1.5)
     },fraction=>progress(.7+.3*fraction));
   }catch(error){
+    const retry=document.createElement('a');
+    retry.href=location.href;retry.textContent='重新加载';
+    details.replaceChildren(retry);
+    if(!mobileBuild)details.append('　',qualityLink);
     loading.classList.add('failed');
     loading.hidden=false;loading.inert=false;label.textContent=place+'载入失败。'+String(error);console.error(error);
   }
