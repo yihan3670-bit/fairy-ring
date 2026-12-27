@@ -16,7 +16,6 @@
 #opening-stage .candle-entry{position:absolute;left:2190px;top:0;width:170px;height:392px;background:none;border:0;padding:0;z-index:20;transform-origin:50% 0;cursor:pointer;pointer-events:auto}
 .candle-entry svg{display:block;width:100%;height:100%;transform-origin:50% 0;overflow:visible}
 .candle-entry:hover svg,.candle-entry:focus-visible svg{filter:brightness(1.45)}
-@media(prefers-reduced-motion:no-preference){.wick{animation:wick 1.65s ease-in-out infinite alternate;transform-origin:85px 237px}@keyframes wick{to{transform:skewX(-6deg) scaleY(.87);opacity:.76}}}
 @media(max-width:700px){#opening-stage .candle-entry:after{content:'';position:absolute;inset:80px -75px -30px}}
 </style></head>
 <body data-phase="loading" data-mode="site">
@@ -75,15 +74,9 @@
 </g></g></g></g></svg>
       <button class="cue hanging candle-entry" type="button" data-cue="hanging" data-sway="2.1" disabled aria-label="留言讨论区">
 <svg class="pendulum-sway" viewBox="0 0 170 392" aria-hidden="true" fill="none" stroke="#a3a19e" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
-<path stroke="#666563" stroke-width="3.6" d="M93 -10 Q91 57 87 151"/>
-<path stroke-width="3.4" d="M87 151C72 148 72 162 84 163C98 166 99 152 87 151ZM80 162Q50 225 22 292M91 162Q114 227 146 298"/>
-<g class="wick" stroke="#c4a05a"><path d="M83 226C58 217 85 199 92 190C90 203 105 223 83 226Z"/><path stroke="#99958e" stroke-width="3" d="M83 235Q87 229 82 220"/></g>
-<path d="M16 307Q38 295 68 299M105 299Q136 296 150 306" stroke-width="3"/>
-<path d="M62 312Q65 276 63 237Q86 246 105 234Q102 268 106 312" fill="#111"/>
-<path fill="#a3a19e" stroke="none" d="M62 236Q83 244 106 233C104 249 108 269 97 268C89 267 94 247 87 253C81 262 90 286 78 284C68 282 76 260 73 257C63 260 62 248 62 236"/>
-<path d="M21 315C-8 300 10 271 31 282C49 293 23 307 21 295Q20 289 26 290M144 316C176 300 151 271 136 285C120 299 150 304 144 291"/>
-<path d="M15 305C43 316 113 319 151 305C129 352 53 367 15 305Z" fill="#41403e"/>
-<path d="M89 345C98 373 53 390 54 369C55 356 75 355 69 368" />
+<defs><filter id="lamp-ink" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.43" intercept="-.43"/></feComponentTransfer></filter></defs>
+<path stroke="#666563" stroke-width="3.6" d="M93 -10 Q90 55 86 147"/>
+<image href="assets/opening/echo-lamp.png" x="-42" y="142" width="254" height="250" filter="url(#lamp-ink)"/>
 </svg></button>
     </div>
   </main>
