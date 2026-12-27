@@ -395,61 +395,91 @@ async function start(){
       bar.value=fraction;
     }
     const bytes=new Uint8Array(total);
-    let previous=-1;
-    let next=0;
-    let failed=false;
-    async function download(index,offset){
-      const size=sizes[index];
-      const name='资源 '+(index+1)+'/'+sizes.length;
-      for(let attempt=0;attempt<3;attempt++){
+    const parts=sizes.map((size,i)=>({size,i,offset:sizes.slice(0,i).reduce((a,b)=>a+b,0),received:0}));
+    const mb=n=>(n/1e6).toFixed(1);
+    const transfers=new Set();
+    let last=-1;
+    function showTransfer(force=false){
+      if(!force && performance.now()-last<200)return;
+      last=performance.now();
+      bar.value=.7*done/total;
+      label.textContent=(transfers.size?'正在重连':place+'载入中')+' · '+mb(done)+' / '+mb(total)+' MB';
+    }
+    async function download(p){
+      const url=artPrefix+'data.'+p.i+'.bin';
+      for(let attempt=0;attempt<4;attempt++){
         const controller=new AbortController();
         let timer;
-        function resetTimeout(){
+        function arm(){
           clearTimeout(timer);
-          timer=setTimeout(()=>controller.abort(),45000);
+          timer=setTimeout(()=>controller.abort(),12000);
         }
-        let received=0;
         try{
-          resetTimeout();
-          const response=await fetch(artPrefix+'data.'+index+'.bin',{
-            signal:controller.signal,cache:attempt?'reload':'default'
+          arm();
+          const from=p.received;
+          const response=await fetch(url,{
+            signal:controller.signal,headers:from?{Range:'bytes='+from+'-'}:{},
+            cache:attempt||from?'no-store':'default'
           });
-          if(!response.ok) throw Error('HTTP '+response.status);
+          if(response.status===206){
+            const range='bytes '+from+'-'+(p.size-1)+'/'+p.size;
+            if(response.headers.get('content-range')!==range)throw Error('分段位置异常');
+          }else if(response.status===200){
+            // A full HTTP response always starts at byte zero.
+            done-=p.received;
+            p.received=0;
+          }else throw Error('HTTP '+response.status);
           const reader=response.body.getReader();
           while(true){
             const chunk=await reader.read();
-            if(chunk.done) break;
-            if(failed){await reader.cancel();return;}
-            resetTimeout();
-            if(received+chunk.value.length>size) throw Error('长度异常');
-            bytes.set(chunk.value,offset+received);
-            received+=chunk.value.length;
+            if(chunk.done)break;
+            arm();
+            if(p.received+chunk.value.length>p.size)throw Error('长度异常');
+            bytes.set(chunk.value,p.offset+p.received);
+            p.received+=chunk.value.length;
             done+=chunk.value.length;
-            const percent=Math.floor(70*done/total);
-            if(percent!==previous){previous=percent;progress(.7*done/total)}
+            transfers.delete(p.i);
+            showTransfer();
           }
-          if(received!==size) throw Error('下载不完整');
+          if(p.received!==p.size)throw Error('下载不完整');
+          transfers.delete(p.i);
           return;
         }catch(error){
           controller.abort();
-          done-=received;
-          if(failed)return;
-          if(attempt===2){
-            failed=true;
-            throw Error(name+' · '+error.message);
-          }
-          label.textContent=name+' 正在重试';
-          await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));
-        }finally{clearTimeout(timer);}
+          clearTimeout(timer);
+          if(p.received===p.size){done-=p.received;p.received=0}
+          if(attempt===3)throw error;
+          transfers.add(p.i);
+          showTransfer(true);
+          await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+        }finally{clearTimeout(timer)}
       }
     }
-    async function worker(){
-      while(!failed && next<sizes.length){
-        const index=next++;
-        await download(index,sizes.slice(0,index).reduce((a,b)=>a+b,0));
+    while(done<total){
+      const queue=parts.filter(p=>p.received<p.size);
+      let failure;
+      showTransfer(true);
+      async function worker(){
+        while(!failure && queue.length){
+          const part=queue.shift();
+          try{await download(part)}
+          catch(error){failure='资源 '+(part.i+1)+' · '+error.message;console.error(failure)}
+        }
+      }
+      await Promise.all(Array.from({length:mobileBuild?4:2},worker));
+      if(failure){
+        label.textContent='下载中断 · 已保留 '+mb(done)+' MB';
+        const resume=document.createElement('button');
+        resume.style.cssText='background:none;border:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:8px';
+        resume.textContent='继续下载';
+        resume.title=failure;
+        details.replaceChildren(resume);
+        await new Promise(resolve=>resume.onclick=resolve);
+        details.replaceChildren(mobileBuild?'轻量版　':'高清版　',qualityLink);
+        transfers.clear();
       }
     }
-    await Promise.all([worker(),worker()]);
+    progress(.7);
     await createUnityInstance(canvas,{
       gameBytes:bytes,
       cacheControl:()=> 'no-store',
