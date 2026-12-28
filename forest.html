@@ -6,7 +6,7 @@
 <link rel="icon" href="mushroom.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="mushroom-180.png" sizes="180x180">
 
-<script src="forest/transfer.js"></script>
+<script src="forest/split-transfer.js"></script>
 <script src="edition.js"></script>
 <script>
 (()=>{
@@ -359,10 +359,26 @@ window.addEventListener('stone-study-ready',async e=>{
 },{once:true});
 window.addEventListener('forest-stage',e=>{
   document.body.dataset.stage=e.detail;
+  if(e.detail==='world' && split)canvas.focus({preventScroll:true});
   canvas.setAttribute('aria-label',hints[e.detail]);
 });
 window.addEventListener('forest-pool-ready',()=>document.body.dataset.lake='ready');
-const prefix='forest/BuildEye/Ring_web.';
+const split=document.documentElement.dataset.quality==='lite'&&ringTransfer.enabled;
+const prefix=split?'forest/Split1/Ring_web.':'forest/BuildEye/Ring_web.';
+const waiting=document.createElement('div');
+waiting.style.cssText='position:fixed;bottom:8%;left:50%;transform:translateX(-50%);font:16px SimSun,STSong,serif;color:#fff6df;text-shadow:0 1px 5px black;z-index:80;text-align:center';
+waiting.setAttribute('role','status');
+document.body.append(waiting);
+let packError=false;
+addEventListener('ring-wait',({detail})=>{
+  if(packError)return;
+  if(detail===-1){
+    packError=true;
+    const retry=document.createElement('a');
+    retry.href=location.href;retry.textContent='下一幕下载失败，重新载入';
+    retry.style.color='inherit';waiting.replaceChildren(retry);
+  }else waiting.textContent=['','异世界载入中…','舞会载入中…'][detail];
+});
 const mobileBuild=document.documentElement.dataset.quality==='lite';
 const artPrefix=mobileBuild?'forest/Compact1/Ring_web.':prefix;
 const qualityLink=document.createElement('a');
@@ -390,7 +406,7 @@ async function start(){
     });
     const zip=mobileBuild&&ringTransfer.enabled;
     const store=zip?await ringTransfer.cache():null;
-    const rawSizes=mobileBuild?[4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,1697915]:[25165824,25165824,25165824,25165824,25165824,25165824,25165824,9304409];
+    const rawSizes=split?ringTransfer.raw:mobileBuild?[4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,4194304,1697915]:[25165824,25165824,25165824,25165824,25165824,25165824,25165824,9304409];
     const sizes=zip?ringTransfer.sizes:rawSizes;
     let done=0;
     const total=sizes.reduce((a,b)=>a+b,0);

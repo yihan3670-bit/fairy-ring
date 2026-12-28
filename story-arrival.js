@@ -11,7 +11,7 @@ function activate(audio){
   if(!embedded && audio?.enabled)music.currentTime=Number(audio.time)||0;
   window.dispatchEvent(new Event('book-audio-start'));
   if(document.documentElement.dataset.edition==='mobile'||navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4){
-    import('./forest/transfer.js').then(()=>window.ringTransfer.warm()).catch(console.warn);
+    import('./forest/split-transfer.js').then(()=>window.ringTransfer.warm()).catch(console.warn);
   }
 }
 if(embedded)window.startFairyBook=activate;
